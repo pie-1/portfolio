@@ -1,5 +1,23 @@
+import React from 'react'
 import Experience from './canvas/Experience'
 import { useStore } from './store/useStore'
+
+// Simple Error Boundary
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return <div style={{ color: 'black', padding: '20px' }}>Error loading 3D scene. Check missing textures in the console.</div>;
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   const currentRoom = useStore((state) => state.currentRoom)
@@ -8,10 +26,10 @@ export default function App() {
   return (
     <div className="relative w-full h-screen bg-[#f5f5f5] overflow-hidden">
       
-      {/* 3D Canvas */}
-      <Experience />
+      <ErrorBoundary>
+        <Experience />
+      </ErrorBoundary>
 
-      {/* 2D HTML UI */}
       {currentRoom !== 'corridor' && (
         <button
           onClick={() => setRoom('corridor')}

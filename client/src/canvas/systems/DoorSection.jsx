@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react'
 import { useTexture, Html } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { useStore } from '../../store/useStore'
 
 const WALL_X_OUTER = 3.5
 const WALL_X_INNER = 1.7
-const DOOR_Z_SPAN = 4
-const WALL_ANGLE = Math.atan2(WALL_X_OUTER - WALL_X_INNER, DOOR_Z_SPAN)
+const WALL_ANGLE = Math.atan2(WALL_X_OUTER - WALL_X_INNER, 4)
 
-export default function DoorSection({ zPosition, side, label, roomId, sketchUrl, paintedUrl }) {
+export default function DoorSection({ position, side, label, roomId, sketchName, paintedName }) {
+  const { camera } = useThree()
   const setRoom = useStore((state) => state.setRoom)
   const setTransitioning = useStore((state) => state.setTransitioning)
   
@@ -17,21 +18,32 @@ export default function DoorSection({ zPosition, side, label, roomId, sketchUrl,
   const [hovered, setHovered] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
 
-  const sketchTex = useTexture(sketchUrl)
-  const paintedTex = useTexture(paintedUrl)
-  const frameTex = useTexture('/textures/corridor/doors/frame.webp')
+  // Make sure these files exist in your public/textures/corridor/doors folder
+  const sketchTex = useTexture(`/textures/corridor/doors/${sketchName}.webp`)
+  const paintedTex = useTexture(`/textures/corridor/doors/${paintedName}.webp`)
+  
+  // Using your exact filenames for the rest
+  const frameTex = useTexture('/textures/corridor/doors/door-blank.webp') // Change if yours is different
+  const handleTex = useTexture('/textures/corridor/doors/door-handle.webp') // Change if yours is different
   const signTex = useTexture('/textures/corridor/slate.webp')
   const arrowTex = useTexture('/textures/corridor/arrow.webp')
 
   const doorHeight = 2.5
   const doorWidth = doorHeight * 0.376 * 1.12
 
-  // Math to place the door in the angled wall
   const xBase = (WALL_X_OUTER + WALL_X_INNER) / 2
   const xPos = side === 'left' ? -xBase : xBase
-  const baseRot = side === 'left' ? Math.PI / 2 : -Math.PI / 2
-  const rotOffset = side === 'left' ? -WALL_ANGLE : WALL_ANGLE
-  const finalRotation = baseRot + rotOffset
+  const finalRotation = (side === 'left' ? Math.PI / 2 : -Math.PI / 2) + (side === 'left' ? -WALL_ANGLE : WALL_ANGLE)
+
+  useFrame(() => {
+    const distance = Math.abs(camera.position.z - position[2])
+    if (distance < 8) {
+      const targetRot = (side === 'left' ? Math.PI / 2 : -Math.PI / 2) + (side === 'left' ? -0.2 : 0.2)
+      doorRef.current.parent.rotation.y = THREE.MathUtils.lerp(doorRef.current.parent.rotation.y, targetRot, 0.05)
+    } else {
+      doorRef.current.parent.rotation.y = THREE.MathUtils.lerp(doorRef.current.parent.rotation.y, finalRotation, 0.05)
+    }
+  })
 
   const handleClick = () => {
     if (isOpen) return
@@ -43,24 +55,30 @@ export default function DoorSection({ zPosition, side, label, roomId, sketchUrl,
       duration: 0.8,
       ease: 'power2.out',
       onComplete: () => {
-        setTimeout(() => {
-          setRoom(roomId)
-          setTransitioning(false)
-        }, 500)
+        const direction = new THREE.Vector3()
+        camera.getWorldDirection(direction)
+        gsap.to(camera.position, {
+          x: camera.position.x + direction.x * 8,
+          z: camera.position.z + direction.z * 8,
+          duration: 1.5,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            setRoom(roomId)
+            setTransitioning(false)
+          }
+        })
       }
     })
   }
 
   return (
-    <group position={[xPos, 0, zPosition]} rotation={[0, finalRotation, 0]}>
+    <group position={[xPos, position[1], position[2]]} rotation={[0, finalRotation, 0]}>
       
-      {/* The frame */}
       <mesh position={[0, -0.4, 0.01]}>
         <planeGeometry args={[doorWidth + 0.2, doorHeight + 0.1]} />
         <meshBasicMaterial map={frameTex} transparent alphaTest={0.1} />
       </mesh>
 
-      {/* The Door */}
       <group ref={doorRef} position={[-doorWidth / 2, -0.4, 0.02]}>
         <mesh 
           position={[doorWidth / 2, 0, 0]} 
@@ -71,9 +89,12 @@ export default function DoorSection({ zPosition, side, label, roomId, sketchUrl,
           <planeGeometry args={[doorWidth, doorHeight]} />
           <meshBasicMaterial map={hovered ? paintedTex : sketchTex} transparent alphaTest={0.1} />
         </mesh>
+        <mesh position={[doorWidth - 0.15, 0, 0.01]}>
+          <planeGeometry args={[0.2, 0.2]} />
+          <meshBasicMaterial map={handleTex} transparent alphaTest={0.1} />
+        </mesh>
       </group>
 
-      {/* Sign */}
       <group position={[0, 1.2, 0.01]}>
         <mesh>
           <planeGeometry args={[1.5, 0.8]} />
@@ -86,7 +107,6 @@ export default function DoorSection({ zPosition, side, label, roomId, sketchUrl,
         </Html>
       </group>
 
-      {/* Arrow */}
       <mesh position={[0, -0.5, 0.01]}>
         <planeGeometry args={[0.8, 0.4]} />
         <meshBasicMaterial map={arrowTex} transparent alphaTest={0.1} />

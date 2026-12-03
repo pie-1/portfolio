@@ -8,11 +8,11 @@ const WALL_X_INNER = 1.7
 export default function CorridorWalls({ zStart = 10, length = 80, doorPositions = [] }) {
   const corridorHeight = 3.5
 
-  const floorTexture = useTexture('/textures/corridor/floor-wood.webp')
-  const wallTexture = useTexture('/textures/corridor/wall-texture.webp')
-  const ceilingTexture = useTexture('/textures/corridor/ceiling-texture.webp')
+  // Using your exact filenames
+  const floorTexture = useTexture('/textures/corridor/floor_wood.webp')
+  const wallTexture = useTexture('/textures/corridor/wall_texture.webp')
+  const ceilingTexture = useTexture('/textures/corridor/ceiling_texture.webp')
 
-  // Generate the wall segments (Filler -> Angled -> Connector)
   const generateWallSegments = (side) => {
     const segments = []
     const isLeft = side === 'left'
@@ -29,7 +29,7 @@ export default function CorridorWalls({ zStart = 10, length = 80, doorPositions 
       const doorStartZ = doorZ + 2.0
       const doorEndZ = doorZ - 2.0
 
-      // 1. Flat Filler leading up to the door
+      // 1. Flat Filler
       if (currentZ > doorStartZ) {
         const segLength = currentZ - doorStartZ
         segments.push({
@@ -39,21 +39,19 @@ export default function CorridorWalls({ zStart = 10, length = 80, doorPositions 
         })
       }
 
-      // 2. Angled Door Wall (Skipped here, DoorSection handles it)
-
-      // 3. Hidden Connector after the door
+      // 2. Hidden Connector after the door
       const connWidth = Math.abs(baseX - innerX)
       const connX = (innerX + baseX) / 2
       segments.push({
         position: [connX, 0, doorEndZ],
-        rotation: [0, Math.PI, 0], // Faces away
+        rotation: [0, Math.PI, 0], 
         width: connWidth
       })
 
       currentZ = doorEndZ
     })
 
-    // Final filler to the end
+    // Final filler
     if (currentZ > endZ) {
       const segLength = currentZ - endZ
       segments.push({
