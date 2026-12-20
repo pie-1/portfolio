@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import CorridorWalls from './scenes/CorridorWalls'
 import DoorSection from './systems/DoorSection'
 import Painting from './systems/Painting'
+import GalleryScene from './scenes/GalleryScene'
 import useScrollCamera from './hooks/useScrollCamera'
 import { useStore } from '../store/useStore'
 
@@ -10,34 +11,47 @@ function Scene() {
   useScrollCamera()
   const currentRoom = useStore((state) => state.currentRoom)
 
-  if (currentRoom !== 'corridor') return null; 
+  if (currentRoom !== 'corridor') {
+    return <GalleryScene /> 
+  }
 
   return (
     <group>
+      {/* Walls & Floor */}
       <CorridorWalls zStart={10} length={80} />
       
+      {/* Gallery Door (Left) */}
       <DoorSection 
         position={[0, 0, -18]} 
         side="left" 
         label="THE GALLERY" 
-        roomId="projects" 
+        roomId="gallery" 
         sketchName="door-gallery"
         paintedName="door-gallery_painted" 
       />
+      
+      {/* About Door (Right) */}
       <DoorSection 
         position={[0, 0, -32]} 
         side="right" 
-        label="THE STUDIO" 
+        label="THE ABOUT" 
         roomId="about" 
-        sketchName="door-studio"
-        paintedName="door-studio_painted" 
+        sketchName="door-about"
+        paintedName="door-about_painted" 
       />
 
+      {/* Paintings */}
       <Painting 
         position={[3.4, 0.3, -10]} 
         rotation={[0, -Math.PI / 2, 0]} 
         sketchName="drawing-1"
         paintedName="drawing-1" 
+      />
+      <Painting 
+        position={[-3.4, 0.2, -25]} 
+        rotation={[0, Math.PI / 2, 0]} 
+        sketchName="drawing-3"
+        paintedName="drawing-3" 
       />
     </group>
   )

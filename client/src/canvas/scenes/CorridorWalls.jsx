@@ -8,10 +8,18 @@ const WALL_X_INNER = 1.7
 export default function CorridorWalls({ zStart = 10, length = 80, doorPositions = [] }) {
   const corridorHeight = 3.5
 
-  // Using your exact filenames
+  // Using your exact translated filenames
   const floorTexture = useTexture('/textures/corridor/floor_wood.webp')
   const wallTexture = useTexture('/textures/corridor/wall_texture.webp')
   const ceilingTexture = useTexture('/textures/corridor/ceiling_texture.webp')
+
+  // Repeat textures
+  useMemo(() => {
+    if (wallTexture) {
+      wallTexture.wrapS = wallTexture.wrapT = THREE.RepeatWrapping
+      wallTexture.repeat.set(2, 1)
+    }
+  }, [wallTexture])
 
   const generateWallSegments = (side) => {
     const segments = []
@@ -25,11 +33,10 @@ export default function CorridorWalls({ zStart = 10, length = 80, doorPositions 
     const sideDoors = doorPositions.filter(d => d.side === side).sort((a, b) => b.z - a.z)
 
     sideDoors.forEach(door => {
-      const doorZ = door.z
-      const doorStartZ = doorZ + 2.0
-      const doorEndZ = doorZ - 2.0
+      const doorStartZ = door.z + 2.0
+      const doorEndZ = door.z - 2.0
 
-      // 1. Flat Filler
+      // 1. Filler before door
       if (currentZ > doorStartZ) {
         const segLength = currentZ - doorStartZ
         segments.push({
@@ -39,7 +46,7 @@ export default function CorridorWalls({ zStart = 10, length = 80, doorPositions 
         })
       }
 
-      // 2. Hidden Connector after the door
+      // 2. Hidden connector
       const connWidth = Math.abs(baseX - innerX)
       const connX = (innerX + baseX) / 2
       segments.push({

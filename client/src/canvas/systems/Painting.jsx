@@ -10,10 +10,13 @@ export default function Painting({ position, rotation, sketchName, paintedName }
 
   return (
     <group position={position} rotation={rotation}>
+      {/* Frame */}
       <mesh>
         <planeGeometry args={[2.5, 2.5 / 1.785]} />
         <meshBasicMaterial map={frameTex} transparent alphaTest={0.1} />
       </mesh>
+      
+      {/* Painting */}
       <mesh 
         position={[0, 0, 0.01]}
         onPointerEnter={() => { setHovered(true); document.body.style.cursor = 'pointer' }}

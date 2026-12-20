@@ -13,9 +13,9 @@ export default function useScrollCamera() {
     if (isTransitioning) return
     // Scroll down = move forward (decrease Z)
     targetZ.current = THREE.MathUtils.clamp(
-      targetZ.current - e.deltaY * 0.01, // Slower speed to prevent blurring
-      -90, // Max depth
-      8    // Start position
+      targetZ.current - e.deltaY * 0.01, 
+      -90, 
+      8    
     )
   }, [isTransitioning])
 
